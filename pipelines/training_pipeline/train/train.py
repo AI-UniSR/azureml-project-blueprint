@@ -60,15 +60,21 @@ def main():
     # ---- Fit on full training set ------------------------------------------
     pipeline.fit(X, y)
 
-    # Log model artifact with MLflow
-    mlflow.sklearn.log_model(pipeline, artifact_path="model")
-
     # ---- Save to output uri_folder -----------------------------------------
     os.makedirs(args.trained_model, exist_ok=True)
     joblib.dump(pipeline, os.path.join(args.trained_model, "model.pkl"))
 
     # Save in MLflow model format for registration
-    mlflow.sklearn.save_model(pipeline, path=os.path.join(args.trained_model, "mlflow_model"))
+    mlflow_model_dir = os.path.join(args.trained_model, "mlflow_model")
+    mlflow.sklearn.save_model(
+        pipeline,
+        path=mlflow_model_dir,
+        serialization_format=mlflow.sklearn.SERIALIZATION_FORMAT_CLOUDPICKLE,
+    )
+
+    # Upload as run artifacts. mlflow.sklearn.log_model (MLflow 3) calls the
+    # logged-models endpoint, which Azure ML does not support (404).
+    mlflow.log_artifacts(mlflow_model_dir, artifact_path="model")
 
     # Save feature list for downstream components
     with open(os.path.join(args.trained_model, "feature_columns.json"), "w") as f:

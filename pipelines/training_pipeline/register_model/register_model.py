@@ -15,7 +15,9 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--trained_model", type=str, required=True)
     parser.add_argument("--evaluation_output", type=str, required=True)
-    parser.add_argument("--model_name", type=str, default="blueprint-example-readmission-model")
+    parser.add_argument(
+        "--model_name", type=str, default="blueprint-example-readmission-model"
+    )
     parser.add_argument("--register_output", type=str, required=True)
     args = parser.parse_args()
 
@@ -26,7 +28,9 @@ def main():
     print(f"Test metrics: {json.dumps(metrics, indent=2)}")
 
     # ---- Register model ----------------------------------------------------
-    model_uri = f"file://{os.path.abspath(os.path.join(args.trained_model, 'mlflow_model'))}"
+    model_uri = (
+        f"file://{os.path.abspath(os.path.join(args.trained_model, 'mlflow_model'))}"
+    )
     registered = mlflow.register_model(
         model_uri=model_uri,
         name=args.model_name,

@@ -47,9 +47,12 @@ def main():
     r_script = os.path.join(os.path.dirname(__file__), "calibration_plot.R")
     subprocess.run(
         [
-            "Rscript", r_script,
-            "--predictions", predictions_path,
-            "--output_dir", args.calibration_output,
+            "Rscript",
+            r_script,
+            "--predictions",
+            predictions_path,
+            "--output_dir",
+            args.calibration_output,
         ],
         check=True,
     )
