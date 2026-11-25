@@ -38,8 +38,12 @@ def build_objective(X, y, cv_n_splits: int):
             "max_depth": trial.suggest_int("max_depth", 3, 20),
             "min_samples_split": trial.suggest_int("min_samples_split", 2, 20),
             "min_samples_leaf": trial.suggest_int("min_samples_leaf", 1, 10),
-            "max_features": trial.suggest_categorical("max_features", ["sqrt", "log2", None]),
-            "class_weight": trial.suggest_categorical("class_weight", ["balanced", None]),
+            "max_features": trial.suggest_categorical(
+                "max_features", ["sqrt", "log2", None]
+            ),
+            "class_weight": trial.suggest_categorical(
+                "class_weight", ["balanced", None]
+            ),
             "random_state": 42,
             "n_jobs": -1,
         }
@@ -62,10 +66,15 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--training_data", type=str, required=True)
     parser.add_argument("--trained_model", type=str, required=True)
-    parser.add_argument("--n_trials", type=int, default=50,
-                        help="Number of Optuna trials.")
-    parser.add_argument("--timeout", type=int, default=600,
-                        help="Optuna search timeout in seconds (0 = no limit).")
+    parser.add_argument(
+        "--n_trials", type=int, default=50, help="Number of Optuna trials."
+    )
+    parser.add_argument(
+        "--timeout",
+        type=int,
+        default=600,
+        help="Optuna search timeout in seconds (0 = no limit).",
+    )
     parser.add_argument("--cv_n_splits", type=int, default=5)
     args = parser.parse_args()
 
@@ -120,15 +129,21 @@ def main():
     )
     final_pipeline.fit(X, y)
 
-    # Log model artifact with MLflow
-    mlflow.sklearn.log_model(final_pipeline, artifact_path="model")
-
     # ---- Save to output uri_folder -----------------------------------------
     os.makedirs(args.trained_model, exist_ok=True)
     joblib.dump(final_pipeline, os.path.join(args.trained_model, "model.pkl"))
 
     # Save in MLflow model format for registration
-    mlflow.sklearn.save_model(final_pipeline, path=os.path.join(args.trained_model, "mlflow_model"))
+    mlflow_model_dir = os.path.join(args.trained_model, "mlflow_model")
+    mlflow.sklearn.save_model(
+        final_pipeline,
+        path=mlflow_model_dir,
+        serialization_format=mlflow.sklearn.SERIALIZATION_FORMAT_CLOUDPICKLE,
+    )
+
+    # Upload as run artifacts. mlflow.sklearn.log_model (MLflow 3) calls the
+    # logged-models endpoint, which Azure ML does not support (404).
+    mlflow.log_artifacts(mlflow_model_dir, artifact_path="model")
 
     # Save feature list and tuning summary for downstream components
     with open(os.path.join(args.trained_model, "feature_columns.json"), "w") as f:

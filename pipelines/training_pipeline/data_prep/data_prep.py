@@ -40,8 +40,12 @@ def main():
     train_df = df.iloc[train_idx].reset_index(drop=True)
     test_df = df.iloc[test_idx].reset_index(drop=True)
 
-    print(f"Train set: {len(train_df)} rows  (readmission rate: {train_df[target_col].mean():.2%})")
-    print(f"Test  set: {len(test_df)} rows  (readmission rate: {test_df[target_col].mean():.2%})")
+    print(
+        f"Train set: {len(train_df)} rows  (readmission rate: {train_df[target_col].mean():.2%})"
+    )
+    print(
+        f"Test  set: {len(test_df)} rows  (readmission rate: {test_df[target_col].mean():.2%})"
+    )
 
     # ---- Save to output folders --------------------------------------------
     os.makedirs(args.training_data, exist_ok=True)

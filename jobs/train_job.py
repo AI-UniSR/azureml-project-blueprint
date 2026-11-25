@@ -8,20 +8,21 @@ output folder.
 
 import argparse
 import os
+
 import joblib
 import mlflow
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import StratifiedKFold, cross_val_score
-from sklearn.preprocessing import StandardScaler
-from sklearn.pipeline import Pipeline
 from sklearn.metrics import (
     accuracy_score,
+    classification_report,
     f1_score,
     roc_auc_score,
-    classification_report,
 )
+from sklearn.model_selection import StratifiedKFold, cross_val_score
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
 
 
 def main():
@@ -64,8 +65,6 @@ def main():
     mlflow.log_param("n_features", len(feature_cols))
     mlflow.log_param("n_samples", len(df))
 
-    mlflow.sklearn.log_model(pipeline, artifact_path="model")
-
     print(f"CV ROC-AUC: {np.mean(cv_scores):.4f} ± {np.std(cv_scores):.4f}")
     print(classification_report(y, y_pred))
 
@@ -74,6 +73,17 @@ def main():
     model_path = os.path.join(args.output_model, "model.pkl")
     joblib.dump(pipeline, model_path)
     print(f"Model saved to {model_path}")
+
+    # MLflow-format model. Saved locally and uploaded as run artifacts, because
+    # mlflow.sklearn.log_model (MLflow 3) calls the logged-models endpoint,
+    # which Azure ML does not support (404).
+    mlflow_model_dir = os.path.join(args.output_model, "mlflow_model")
+    mlflow.sklearn.save_model(
+        pipeline,
+        path=mlflow_model_dir,
+        serialization_format=mlflow.sklearn.SERIALIZATION_FORMAT_CLOUDPICKLE,
+    )
+    mlflow.log_artifacts(mlflow_model_dir, artifact_path="model")
 
 
 if __name__ == "__main__":

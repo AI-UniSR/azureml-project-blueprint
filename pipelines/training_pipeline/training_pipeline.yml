@@ -2,14 +2,14 @@ $schema: https://azuremlschemas.azureedge.net/latest/pipelineJob.schema.json
 type: pipeline
 display_name: Blueprint Training Pipeline – Readmission Prediction
 description: >
-  End-to-end pipeline: data preparation with stratified train/test split,
-  model training with cross-validation, test-set evaluation,
-  and model registration in Azure ML Model Registry.
+  End-to-end pipeline: data preparation with stratified train/test split, model training with cross-validation, test-set evaluation, and model registration in Azure ML Model Registry.
+
+
 experiment_name: blueprint_training_pipeline
 
 settings:
   # TODO: replace with your compute cluster name (e.g. azureml:my-cpu-cluster)
-  default_compute: azureml:<YOUR-COMPUTE-CLUSTER>
+  default_compute: azureml:clusterprdwe-ciurpu
 
 # === Inputs ===
 inputs:
@@ -22,7 +22,6 @@ inputs:
 
 # === Jobs (components) ===
 jobs:
-
   # Step 1: Data preparation with stratified train/test split
   data_prep_step:
     type: command
@@ -55,7 +54,6 @@ jobs:
       trained_model: ${{parent.jobs.train_step.outputs.trained_model}}
       evaluation_output: ${{parent.jobs.evaluate_step.outputs.evaluation_output}}
       model_name: ${{parent.inputs.model_name}}
-
   # Step 5 (optional): Calibration plot in R
   #calibration_plot_step:
   #  type: command

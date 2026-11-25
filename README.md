@@ -112,16 +112,17 @@ az login
 # Check the active subscription
 az account show --output table
 
-# If needed, select the correct subscription
-az account set --subscription "<subscription-id>"
+# If needed, select the correct workspace details
+az account set --subscription "<subscription_id>"
+az configure --defaults group=<resource_group> workspace=<workspace_name>
 ```
 
 Verify that the `ml` extension is installed:
 
 ```bash
-az extension show -n ml --query version -o tsv
+az extension show -n ml
 # If missing:
-az extension add -n ml
+# az extension add -n ml
 ```
 
 ---
