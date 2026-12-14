@@ -28,7 +28,7 @@ inputs:
     # Datastore URI of the data asset (az ml data show -n imagenette -v 1 --query path -o tsv).
     # The attached VM's runtime cannot resolve azureml:<name>:<version> or @latest ("invalid uri format").
     path: azureml://datastores/<DATASTORE>/paths/<PATH-TO-DATASET-FOLDER>/
-    mode: ro_mount   # mounted inside the container by azureml-dataprep (FUSE): needs fuse in the image, see environments/env/Dockerfile
+    mode: ro_mount   # mounted inside the container by azureml-dataprep (FUSE): needs fuse in the image, see environments/env_sample/Dockerfile
   epochs: 10
   batch_size: 64     # fits the T4's 16 GB in fp16; keep it equal in all jobs to compare them
   pretrained: 1      # 0 = train from scratch (much heavier, lower accuracy)

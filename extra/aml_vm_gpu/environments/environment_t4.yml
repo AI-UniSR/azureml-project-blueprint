@@ -1,9 +1,9 @@
 # Custom environment for the Tesla T4 (sm_75). Register it once, or again (with a new version) when the Dockerfile changes:
 #   az ml environment create -f extra/aml_vm_gpu/environments/environment_t4.yml
-# Azure ML builds the image in the workspace ACR. The attached VM then builds/pulls it into its local Docker cache.
+# Azure ML builds the image (build context: env_sample/) in the workspace ACR. The attached VM then builds/pulls it into its local Docker cache.
 $schema: https://azuremlschemas.azureedge.net/latest/environment.schema.json
 name: pytorch-t4-image
 version: 1
 build:
-  path: ./env
+  path: ./env_sample
 description: PyTorch 2.7.1 + CUDA 12.8 + mlflow 2.x + azureml-core/dataprep for Tesla T4 (sm_75, Turing)

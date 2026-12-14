@@ -11,8 +11,8 @@ The use case is fine-tuning a ResNet-50 on [Imagenette](https://github.com/fasta
 ```
 extra/aml_vm_gpu/
 ├── environments/
-│   ├── environment_t4.yml              # Azure ML environment (build context: env/)
-│   └── env/Dockerfile                  # PyTorch 2.7.1 + CUDA 12.8 + MLflow 2.x + azureml-dataprep
+│   ├── environment_t4.yml              # Azure ML environment (build context: env_sample/)
+│   └── env_sample/Dockerfile           # PyTorch 2.7.1 + CUDA 12.8 + MLflow 2.x + azureml-dataprep
 ├── src/
 │   └── train.py                        # ResNet-50 fine-tuning, MLflow metrics, model registration
 └── training/
