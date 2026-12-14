@@ -1,0 +1,48 @@
+# Fine-tune ResNet-50 on Imagenette on the attached T4 VM, downloading the data asset into the job's
+# container before training starts. Same training as train_job_t4_ro_mount.yml, only the input mode differs.
+#   az ml job create -f extra/aml_vm_gpu/training/train_job_t4_download.yml --web
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+type: command
+display_name: resnet50-imagenette-t4-download
+experiment_name: aml-vm-gpu-t4
+tags:
+  data_source: download
+  gpu: tesla-t4
+
+code: ../src
+command: >-
+  python train.py
+  --data_dir ${{inputs.data}}
+  --epochs ${{inputs.epochs}}
+  --batch_size ${{inputs.batch_size}}
+  --pretrained ${{inputs.pretrained}}
+  --prefetch_factor ${{inputs.prefetch_factor}}
+  --register_model_name ${{inputs.register_model_name}}
+# No outputs section: train.py saves the checkpoint to ./outputs (kept with the job's files: Studio -> job ->
+# Outputs + logs) and registers it itself with MLflow (output registration does not work on the attached VM's runtime).
+# With pretrained=1 the job downloads the ResNet-50 ImageNet weights (~100 MB) from download.pytorch.org.
+# DataLoader workers default to (usable CPUs - 1).
+
+inputs:
+  data:
+    type: uri_folder
+    # Datastore URI of the data asset (az ml data show -n imagenette -v 1 --query path -o tsv).
+    # The attached VM's runtime cannot resolve azureml:<name>:<version> or @latest ("invalid uri format").
+    path: azureml://datastores/<DATASTORE>/paths/<PATH-TO-DATASET-FOLDER>/
+    mode: download   # copied inside the job's container before training; deleted with the container
+  epochs: 10
+  batch_size: 64     # fits the T4's 16 GB in fp16; keep it equal in all jobs to compare them
+  pretrained: 1      # 0 = train from scratch (much heavier, lower accuracy)
+  prefetch_factor: 2
+  register_model_name: resnet50-imagenette-t4   # MLflow model under Models; version auto-increments on each run
+
+# Registered environment: the attached VM builds the image locally the first time it is used.
+# To pull the image already built in the workspace ACR instead (no local rebuild), replace with:
+#   environment:
+#     image: <ACR-NAME>.azurecr.io/azureml/azureml_<HASH>@sha256:<DIGEST>
+environment: azureml:pytorch-t4-image:1
+# TODO: replace with the name of your attached VM compute
+compute: azureml:<YOUR-ATTACHED-VM-COMPUTE>
+
+resources:
+  shm_size: 2g   # check the /dev/shm line printed by train.py: workers x 2 prefetch x ~37 MB/batch

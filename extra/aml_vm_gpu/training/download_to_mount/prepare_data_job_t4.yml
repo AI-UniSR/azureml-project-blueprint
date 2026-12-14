@@ -1,0 +1,39 @@
+# Copies the Imagenette data asset once to dataset_disk_location (a full path, created if missing) on the
+# attached T4 VM's disk, so training jobs can read it from there instead of fetching it from blob every time.
+#   az ml job create -f extra/aml_vm_gpu/training/download_to_mount/prepare_data_job_t4.yml --web
+# Imagenette is already JPEG folders (train/, val/), so this is only a copy. Re-running it is a no-op once
+# the copy is complete (see prepare/prepare_data.sh).
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+type: command
+display_name: t4-prepare-imagenette
+experiment_name: aml-vm-gpu-t4
+
+inputs:
+  data:
+    type: uri_folder
+    # TODO: datastore URI of the data asset (az ml data show -n imagenette -v 1 --query path -o tsv).
+    # The attached VM's runtime cannot resolve azureml:<name>:<version> or @latest ("invalid uri format").
+    # Pinned to one version: a new asset version lives in a different folder.
+    path: azureml://datastores/<DATASTORE>/paths/<PATH-TO-DATASET-FOLDER>/
+    mode: ro_mount   # streamed from blob while the script copies it: no intermediate copy in the container.
+                     # If the FUSE mount fails, switch to download.
+  # Full path of the dataset folder, created with its missing parents. It must be under the folder passed in
+  # with resources.docker_args below. Use the same value as dataset_disk_location in train_job_t4_disk_path.yml.
+  dataset_disk_location: /mnt/data/aml_datasets/imagenette
+
+code: ./prepare
+command: bash prepare_data.sh ${{inputs.data}} ${{inputs.dataset_disk_location}}
+
+environment: azureml:pytorch-t4-image:1
+# TODO: replace with the name of your attached VM compute
+compute: azureml:<YOUR-ATTACHED-VM-COMPUTE>
+resources:
+  instance_count: 1
+  # REQUIRED: passes the VM's folder into the container, so dataset_disk_location is created on the VM's disk.
+  # Without it the path is on the container filesystem (overlay) and the script stops, since the copy
+  # would be lost when the job ends.
+  # On Azure VMs /mnt is usually the temp disk: it is erased when the VM is deallocated, then re-run this job.
+  # Use a data disk path instead if the copy must survive a deallocation.
+  # Written with '=' and no space: with "-v /mnt/data/..." the runtime passed the value to docker with a
+  # leading space, and docker rejected it as an invalid volume name.
+  docker_args: "--volume=/mnt/data/aml_datasets:/mnt/data/aml_datasets"
