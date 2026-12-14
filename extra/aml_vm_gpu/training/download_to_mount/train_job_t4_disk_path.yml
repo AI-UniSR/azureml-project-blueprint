@@ -1,0 +1,46 @@
+# Fine-tune ResNet-50 on Imagenette on the attached T4 VM, reading the data from a folder on the VM's disk.
+# No data asset and no mount/download: dataset_disk_location is the full path of the dataset folder,
+# a plain string passed to train.py.
+# The folder must already hold the data (run prepare_data_job_t4.yml once): if it is missing,
+# train.py stops at start-up with an error saying so.
+#   az ml job create -f extra/aml_vm_gpu/training/download_to_mount/train_job_t4_disk_path.yml --web
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+type: command
+display_name: resnet50-imagenette-t4-disk-path
+experiment_name: aml-vm-gpu-t4
+tags:
+  data_source: disk
+  gpu: tesla-t4
+
+code: ../../src
+command: >-
+  python train.py
+  --data_dir ${{inputs.dataset_disk_location}}
+  --epochs ${{inputs.epochs}}
+  --batch_size ${{inputs.batch_size}}
+  --pretrained ${{inputs.pretrained}}
+  --prefetch_factor ${{inputs.prefetch_factor}}
+  --register_model_name ${{inputs.register_model_name}}
+# No outputs section: train.py saves the checkpoint to ./outputs (kept with the job's files: Studio -> job ->
+# Outputs + logs) and registers it itself with MLflow (output registration does not work on the attached VM's runtime).
+# With pretrained=1 the job downloads the ResNet-50 ImageNet weights (~100 MB) from download.pytorch.org.
+# DataLoader workers default to (usable CPUs - 1).
+
+inputs:
+  dataset_disk_location: /mnt/data/<GUID_USE_CASE>/imagenette   # full path of the folder with train/ and val/ (written by prepare_data_job_t4.yml)
+  epochs: 10
+  batch_size: 64     # fits the T4's 16 GB in fp16; keep it equal in all jobs to compare them
+  pretrained: 1      # 0 = train from scratch (much heavier, lower accuracy)
+  prefetch_factor: 2
+  register_model_name: resnet50-imagenette-t4   # MLflow model under Models; version auto-increments on each run
+
+environment: azureml:pytorch-t4-image:1
+# TODO: replace with the name of your attached VM compute
+compute: azureml:<YOUR-ATTACHED-VM-COMPUTE>
+
+resources:
+  shm_size: 2g   # check the /dev/shm line printed by train.py: workers x 2 prefetch x ~37 MB/batch
+  # Passes the VM's folder into the container, read-only (the job only reads it).
+  # dataset_disk_location must be this folder or inside it. Written with '=' and no space:
+  # with "-v /mnt/data/..." the runtime passed the value to docker with a leading space, which docker rejected.
+  docker_args: "--volume=/mnt/data/<GUID_USE_CASE>:/mnt/data/<GUID_USE_CASE>:ro"
