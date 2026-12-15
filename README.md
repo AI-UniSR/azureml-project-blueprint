@@ -29,6 +29,8 @@ A synthetic clinical dataset is included to demonstrate preprocessing, training,
 | Pipeline orchestration via YAML | `pipelines/training_pipeline/training_pipeline.yml` |
 | MLflow experiment tracking | Inside every training / evaluation script |
 | Model registration in Azure ML Model Registry | `pipelines/training_pipeline/register_model/` |
+| Training on an attached GPU VM (optional) | `extra/aml_vm_gpu/` |
+| Using R: interactive, jobs and pipeline (optional) | `extra/r_usage/` |
 
 ---
 
@@ -65,8 +67,23 @@ azureml-project-blueprint/
 │           ├── register_model.py       # Model registration
 │           └── register_model.yml      # Component YAML
 │
+├── extra/                              # Optional examples (see Extras)
+│   ├── aml_vm_gpu/                     # Training on an attached GPU VM
+│   └── r_usage/                        # R: interactive, jobs and pipeline
+│
 └── README.md
 ```
+
+---
+
+## Extras
+
+The `extra/` folder contains optional examples for specific needs. Each one has its own README, environment and YAML files, and the main project does not depend on them.
+
+| Extra | Use it if | What it contains |
+|---|---|---|
+| [**GPU on an attached VM**](extra/aml_vm_gpu/README.md) | you train deep learning models on a GPU VM attached to the workspace | Fine-tuning of a ResNet-50 on a Tesla T4, with three ways to read the data (streamed, downloaded, copied once to the VM's disk) and notes on how attached VMs differ from compute clusters |
+| [**R on Azure ML**](extra/r_usage/README.md) | you work in R, or need R packages for part of your analysis | This same project written in R, on the same dataset: interactive setup with a notebook, standalone job and pipeline, plus calibration plot and decision curve analysis (DCA). Includes a [step-by-step guide](extra/r_usage/GUIDE.md) for beginners |
 
 ---
 
