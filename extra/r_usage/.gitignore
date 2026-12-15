@@ -1,0 +1,7 @@
+# Results of local / interactive runs
+outputs/
+
+# R session files
+.Rhistory
+.RData
+.Rproj.user/

@@ -1,0 +1,25 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+type: command
+display_name: Standalone Training Job (R) – Logistic Regression
+description: >
+  Minimal R example: reads the registered data asset, trains a Logistic Regression with 5-fold CV, logs metrics to MLflow, saves the model and the odds ratios.
+
+
+experiment_name: blueprint_r_standalone_job
+# TODO: replace with your compute cluster name (e.g. azureml:my-cpu-cluster)
+compute: azureml:<YOUR-COMPUTE-CLUSTER>
+
+environment: azureml:blueprint-example-r-env:1
+
+inputs:
+  input_data:
+    type: uri_file
+    path: azureml:blueprint-example-clinical-readmission:1
+
+outputs:
+  output_model:
+    type: uri_folder
+
+code: ./
+command: >
+  Rscript train_job.R --input_data ${{inputs.input_data}} --output_model ${{outputs.output_model}}

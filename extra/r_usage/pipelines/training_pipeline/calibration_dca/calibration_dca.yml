@@ -1,0 +1,44 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandComponent.schema.json
+type: command
+name: calibration_dca_r_component
+display_name: "Calibration and Decision Curve Analysis (R)"
+description: >
+  Publication-quality calibration plot and decision curve (DCA) on the
+  held-out test set. Each figure is saved as PNG and PDF, with its table.
+version: "1"
+
+inputs:
+  test_data:
+    type: uri_folder
+    description: "Folder containing test.csv (output of data_prep)."
+  trained_model:
+    type: uri_folder
+    description: "Folder containing model.rds (output of train)."
+  n_groups:
+    type: integer
+    default: 5
+    description: "Number of risk groups in the calibration plot (10 is common with more events)."
+  relevant_min:
+    type: number
+    default: 0.05
+    description: "Lowest clinically relevant threshold probability in the DCA."
+  relevant_max:
+    type: number
+    default: 0.2
+    description: "Highest clinically relevant threshold probability in the DCA."
+
+outputs:
+  figures_output:
+    type: uri_folder
+    description: "Folder with the figures (PNG, PDF) and the tables (CSV)."
+
+code: ./
+environment: azureml:blueprint-example-r-env:1
+command: >
+  Rscript calibration_dca.R
+  --test_data ${{inputs.test_data}}
+  --trained_model ${{inputs.trained_model}}
+  --n_groups ${{inputs.n_groups}}
+  --relevant_min ${{inputs.relevant_min}}
+  --relevant_max ${{inputs.relevant_max}}
+  --figures_output ${{outputs.figures_output}}

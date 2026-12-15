@@ -1,0 +1,12 @@
+# R environment for jobs. Register it once, or again (with a new version) when the Dockerfile changes:
+#   az ml environment create -f extra/r_usage/environments/environment_r.yml
+# Azure ML builds the image (build context: r_env/) the first time, and reuses it afterwards.
+$schema: https://azuremlschemas.azureedge.net/latest/environment.schema.json
+name: blueprint-example-r-env
+version: "1"
+build:
+  path: ./r_env
+  dockerfile_path: Dockerfile
+description: >
+  EXAMPLE R environment for the azureml-project-blueprint.
+  R 4.4.3 (argparse, readr, dplyr, ggplot2, dcurves, jsonlite, reticulate) + Python venv with MLflow. Rename before using in production.
