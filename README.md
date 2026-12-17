@@ -134,6 +134,38 @@ az account set --subscription "<subscription_id>"
 az configure --defaults group=<resource_group> workspace=<workspace_name>
 ```
 
+Subscription ID, resource group and workspace name are shown in Azure ML Studio,
+in the top-right menu **Directory + Subscription + Workspace** (use the copy icons).
+
+> **Troubleshooting: subscription not found**
+>
+> If `az login` does not list your subscription, or later commands fail with
+> `Subscription '<id>' not recognized / not found`, you are most likely logged into
+> the wrong tenant (directory). Log in again to the tenant that hosts the workspace:
+>
+> ```bash
+> az logout
+> az login --tenant <tenant_id>
+> # No browser available? Add --use-device-code
+>
+> # Your subscription must appear in this list
+> az account list --all --output table
+> ```
+>
+> The tenant ID depends on the organization that owns the workspace. If you are
+> using the default workspace of this platform (Università Vita-Salute San Raffaele),
+> the tenant ID is:
+>
+> ```
+> ebbb4fc3-587b-477c-a1e8-ee47d8c02546
+> ```
+>
+> Other things to check:
+> - `AADSTS50076` during login: complete the multi-factor authentication prompt in the
+>   browser and repeat the login with `--tenant`.
+> - The subscription still does not appear: you probably have no role on the workspace.
+>   Ask the workspace administrator to assign one (guest users must also accept the invitation).
+
 Verify that the `ml` extension is installed:
 
 ```bash
